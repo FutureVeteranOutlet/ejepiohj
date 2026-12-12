@@ -1,0 +1,6 @@
+__pycache__/
+.DS_Store
+~$*
+.hoplite/
+# byte-identical copy of lekcii/
+lekcii-web/materials/originals/
