@@ -35,7 +35,7 @@
     drop: '<svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></svg>',
     down: '<svg viewBox="0 0 24 24"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>',
   };
-  const catIcon = { lecture: 'book', text: 'text', slides: 'slides', scan: 'scan', algo: 'algo', practice: 'practice', tests: 'tests', video: 'video' };
+  const catIcon = { lecture: 'book', text: 'text', slides: 'slides', scan: 'scan', algo: 'algo', practice: 'practice', tests: 'tests', video: 'video', textbook: 'book' };
 
   const docMeta = (d) => d.type === 'slides' ? plural(d.count, 'слайд', 'слайда', 'слайдов')
     : d.type === 'video' ? 'видео · MP4'
@@ -53,23 +53,26 @@
   }
   const footer = () => `<footer><div class="wrap"><div><a class="logo" href="#/"><i>${I.pulse}</i><span>Реаниматология</span></a></div>
     <p class="made">сделано с <svg class="heart" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-10-9.3C.3 8.300 2 4 6 4c2.200 0 3.600 1.200 6 3.500C14.400 5.200 15.800 4 18 4c4 0 5.700 4.300 4 7.700C19.500 16.400 12 21 12 21z"/></svg> для студентов СБМК</p>
-    <p class="credit">made by qu0tas. contact on discord qu0tas_</p></div></footer>`;
+    <p class="credit">made by qu0tas. contact on discord qu0tas_</p>
+    <p class="freset"><button data-reset="all">Сбросить весь прогресс на сайте</button></p></div></footer>`;
+  const progBox = (title, text, pct, scope, label) => `<div class="progbox"><div><b>${title} — ${pct}%</b><span>${text}</span>
+    <span class="pbar"><i style="width:${pct}%"></i></span></div><button class="pill" data-reset="${scope}">${label}</button></div>`;
 
   /* ---------- главная ---------- */
   function heroStack() {
     const L = [
-      { m: 4, y: 78, t: 'Сознание', s: 'Лекция 4 · комы', side: 1, plate: '#7A1E12', rim: '#57130B',
-        art: '<path d="M-34 6C-44-4-38-22-24-22-22-36-2-40 6-30 18-40 38-30 34-14 46-8 44 12 30 14 28 26 8 28 0 20-10 30-32 24-34 6Z" fill="#FFB7A5" stroke="#3A0B08" stroke-width="2.5"/><path d="M0-30V20M-18-8q8 6 16 0M6-4q8-8 18-2M-14 10q6-6 12 0M10 10q6 4 12-2" fill="none" stroke="#3A0B08" stroke-width="2.2" stroke-linecap="round"/>' },
-      { m: 3, y: 196, t: 'Дыхание', s: 'Лекция 3 · ОДН', side: -1, plate: '#0E7A6E', rim: '#095A51',
-        art: '<g class="breathe"><path d="M-8-18C-26-16-40 6-40 26c0 10 10 10 18 6 10-5 14-10 14-20Z" fill="#A6E7D8" stroke="#3A0B08" stroke-width="2.5"/><path d="M8-18C26-16 40 6 40 26c0 10-10 10-18 6-10-5-14-10-14-20Z" fill="#A6E7D8" stroke="#3A0B08" stroke-width="2.5"/></g><path d="M0-40v26M0-14l-8 8M0-14l8 8" fill="none" stroke="#3A0B08" stroke-width="3" stroke-linecap="round"/>' },
-      { m: 2, y: 314, t: 'Кровообращение', s: 'Лекция 2 · сердце и шок', side: 1, plate: '#FADBA9', rim: '#E9BF80',
-        art: '<path class="beat" d="M0-10C-10-28-36-18-36 4c0 20 24 32 36 44 12-12 36-24 36-44 0-22-26-32-36-14Z" fill="#EE3F17" stroke="#3A0B08" stroke-width="2.5"/>' },
-      { m: 1, y: 432, t: 'Реанимация', s: 'Лекция 1 · СЛР', side: -1, plate: '#3A0B08', rim: '#1F0403',
+      { m: 1, y: 78, t: 'Реанимация', s: 'Лекция 1 · СЛР', side: 1, plate: '#3A0B08', rim: '#1F0403',
         art: '<rect x="-46" y="-36" width="92" height="60" rx="12" fill="#FFF6E1" stroke="#3A0B08" stroke-width="2.5"/><path class="ecg-run" d="M-38-6h16l6-16 10 34 8-26 5 8h30" fill="none" stroke="#EE3F17" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' },
+      { m: 2, y: 196, t: 'Кровообращение', s: 'Лекция 2 · сердце и шок', side: -1, plate: '#FADBA9', rim: '#E9BF80',
+        art: '<path class="beat" d="M0-10C-10-28-36-18-36 4c0 20 24 32 36 44 12-12 36-24 36-44 0-22-26-32-36-14Z" fill="#EE3F17" stroke="#3A0B08" stroke-width="2.5"/>' },
+      { m: 3, y: 314, t: 'Дыхание', s: 'Лекция 3 · ОДН', side: 1, plate: '#0E7A6E', rim: '#095A51',
+        art: '<g class="breathe"><path d="M-8-18C-26-16-40 6-40 26c0 10 10 10 18 6 10-5 14-10 14-20Z" fill="#A6E7D8" stroke="#3A0B08" stroke-width="2.5"/><path d="M8-18C26-16 40 6 40 26c0 10-10 10-18 6-10-5-14-10-14-20Z" fill="#A6E7D8" stroke="#3A0B08" stroke-width="2.5"/></g><path d="M0-40v26M0-14l-8 8M0-14l8 8" fill="none" stroke="#3A0B08" stroke-width="3" stroke-linecap="round"/>' },
+      { m: 4, y: 432, t: 'Сознание', s: 'Лекция 4 · комы', side: -1, plate: '#7A1E12', rim: '#57130B',
+        art: '<path d="M-34 6C-44-4-38-22-24-22-22-36-2-40 6-30 18-40 38-30 34-14 46-8 44 12 30 14 28 26 8 28 0 20-10 30-32 24-34 6Z" fill="#FFB7A5" stroke="#3A0B08" stroke-width="2.5"/><path d="M0-30V20M-18-8q8 6 16 0M6-4q8-8 18-2M-14 10q6-6 12 0M10 10q6 4 12-2" fill="none" stroke="#3A0B08" stroke-width="2.2" stroke-linecap="round"/>' },
       { m: 5, y: 550, t: 'Яды и травмы', s: 'Лекция 5 · отравления', side: 1, plate: '#EE3F17', rim: '#B92C0A',
         art: '<path d="M-7-36v24L-28 24c-4 8 2 14 10 14h36c8 0 14-6 10-14L7-12v-24" fill="#FFF6E1" stroke="#3A0B08" stroke-width="2.5" stroke-linejoin="round"/><path d="M-19 10h38l9 14c4 8-2 14-10 14h-36c-8 0-14-6-10-14Z" fill="#FFC53D" stroke="#3A0B08" stroke-width="2.5" stroke-linejoin="round"/><path d="M-11-36h22" stroke="#3A0B08" stroke-width="3.5" stroke-linecap="round"/><circle cx="-6" cy="24" r="3.500" fill="#FFF6E1"/><circle cx="8" cy="18" r="2.500" fill="#FFF6E1"/>' },
     ];
-    return `<svg viewBox="0 0 600 640" role="img" aria-label="Пять тем курса">${L.map((l) => {
+    const wide = `<svg class="st-wide" viewBox="0 0 600 640" role="img" aria-label="Пять тем курса">${L.map((l) => {
       const px = l.side > 0 ? 428 : 0, lx1 = l.side > 0 ? 428 : 172, lx2 = l.side > 0 ? 398 : 202;
       return `<g class="layer"><ellipse cx="300" cy="${l.y + 28}" rx="112" ry="26" fill="rgba(58,11,8,.12)"/>
         <ellipse cx="300" cy="${l.y + 12}" rx="108" ry="27" fill="${l.rim}"/><ellipse cx="300" cy="${l.y + 2}" rx="108" ry="27" fill="${l.plate}"/>
@@ -78,16 +81,24 @@
         <a class="callout" href="#/m/${l.m}"><rect x="${px}" y="${l.y - 25}" width="172" height="50" rx="25"/>
           <text x="${px + 86}" y="${l.y - 3}" text-anchor="middle">${l.t}</text><text class="sm" x="${px + 86}" y="${l.y + 14}" text-anchor="middle">${l.s}</text></a>`;
     }).join('')}</svg>`;
+    // phones: plates on the left, all callouts on the right so the labels stay readable
+    const narrow = `<svg class="st-narrow" viewBox="0 0 420 640" role="img" aria-label="Пять тем курса">${L.map((l) => `<g class="layer"><ellipse cx="104" cy="${l.y + 28}" rx="100" ry="24" fill="rgba(58,11,8,.12)"/>
+        <ellipse cx="104" cy="${l.y + 12}" rx="96" ry="25" fill="${l.rim}"/><ellipse cx="104" cy="${l.y + 2}" rx="96" ry="25" fill="${l.plate}"/>
+        <g transform="translate(104 ${l.y - 30})">${l.art}</g></g>
+        <path class="lead-line" d="M222 ${l.y}H190"/><circle cx="190" cy="${l.y}" r="3.500" fill="#3A0B08"/>
+        <a class="callout" href="#/m/${l.m}"><rect x="222" y="${l.y - 31}" width="196" height="62" rx="31"/>
+          <text x="320" y="${l.y - 4}" text-anchor="middle">${l.t}</text><text class="sm" x="320" y="${l.y + 17}" text-anchor="middle">${l.s}</text></a>`).join('')}</svg>`;
+    return wide + narrow;
   }
 
   function home() {
     const firstDeck = C.docs.find((d) => d.id === 's011') || C.docs.find((d) => d.type === 'slides');
     const vid = C.docs.find((d) => d.type === 'video');
-    const totals = { docs: C.docs.length, slides: C.docs.reduce((a, d) => a + (d.count || 0), 0),
+    const totals = { docs: C.docs.filter((d) => !d.book).length, slides: C.docs.reduce((a, d) => a + (d.count || 0), 0),
       q: Object.values(C.trainers).reduce((a, t) => a + t.quiz.length + t.flashcards.length + t.cases.length * 3, 0),
       pages: Math.round(C.docs.reduce((a, d) => a + (d.chars || 0), 0) / 1800) };
     const next = C.docs.find((d) => d.cat === 'lecture' && !st.read[d.id]) || C.docs[0];
-    const areas = ['a', 'b', 'c', 'd', 'e'];
+    const areas = ['a', 'b', 'c', 'd', 'e'], books = C.docs.filter((d) => d.book);
     app.innerHTML = `
     <div class="hero">
       <div class="hero-l">
@@ -97,9 +108,9 @@
           <svg style="left:46%;top:34%;width:70px" viewBox="0 0 100 100"><path d="M36 6h28v30h30v28H64v30H36V64H6V36h30z"/></svg>
         </div>
         <div class="hero-top"><a class="logo" href="#/"><i>${I.pulse}</i><span>Реаниматология</span></a>
-          <nav><a href="#lectures">Лекции</a><a href="#trainers">Тренажёры</a><a href="#video">Видео</a><a href="#/lib">Материалы</a></nav></div>
+          <nav><a href="#lectures">Лекции</a><a href="#textbook">Учебник</a><a href="#trainers">Тренажёры</a><a href="#video">Видео</a><a href="#/lib">Материалы</a></nav></div>
         <h1><span>Реаниматология —</span><span>весь курс</span><span>неотложных</span><span>состояний</span></h1>
-        <div class="hero-sub"><p>Пять лекций, ${totals.docs} материалов преподавателя, ${totals.slides} слайдов, видео и тренажёры.
+        <div class="hero-sub"><p>Пять лекций, ${totals.docs} материалов преподавателя, главы учебника, ${totals.slides} слайдов, видео и тренажёры.
           Ничего не сокращено: читайте, листайте, отрабатывайте алгоритмы и проверяйте себя перед экзаменом.</p></div>
         <div class="hero-cta"><a class="btn" href="#/d/${next.id}">${Object.keys(st.read).length ? 'Продолжить обучение' : 'Начать с лекции 1'}</a>
           <a class="btn ghost" href="#/lib">Смотреть все материалы</a></div>
@@ -135,6 +146,10 @@
           <h3>Презентации преподавателя</h3><p>${totals.slides} слайдов — листайте как в аудитории.</p></a>
       </div>
     </section>
+
+    ${books.length ? `<section class="blk wrap" id="textbook">
+      <div class="sec-h reveal"><h2>Учебник: дополнительный материал</h2><p>Главы учебника по базовой сердечно-лёгочной реанимации и уходу за пациентами в критических состояниях — полностью, с таблицами, рисунками и фотографиями страниц.</p></div>
+      <div class="docs">${books.map((d) => docCard(d)).join('')}</div></section>` : ''}
 
     <section class="blk wrap"><div class="stats">
       <div class="stat reveal"><b data-count="${totals.docs}">0</b><span>материалов преподавателя — полностью</span></div>
@@ -181,13 +196,15 @@
         ${[['quiz', 'Тест', t.quiz.length + ' вопроса с разбором', 'tests'], ['cards', 'Карточки', t.flashcards.length + ' терминов и фактов', 'cards'], ['match', 'Найди пару', 'термин ↔ определение', 'link'],
         ['order', 'Алгоритм', 'расставьте шаги по порядку', 'algo'], ['cases', 'Ситуации', 'клинические задачи', 'practice']].map((x) =>
         `<a class="card reveal" href="#/t/${n}/${x[0]}"><div class="tool-ico">${I[x[3]]}</div><h3>${x[1]}</h3><p>${x[2]}</p></a>`).join('')}</div>` : ''}
+      ${progBox(`Прогресс лекции ${m.n}`, `Прочитано ${ds.filter((d) => st.read[d.id]).length} из ${plural(ds.length, 'материала', 'материалов', 'материалов')}${t ? ' · лучший результат теста: ' + (st.quiz[n] != null ? st.quiz[n] + '%' : '—') : ''}`, modProgress(n), `module:${m.n}`, 'Сбросить прогресс лекции')}
       <div class="rfoot">${mod(+n - 1) ? `<a class="btn ghost" href="#/m/${+n - 1}">← Лекция ${+n - 1}</a>` : '<span></span>'}${mod(+n + 1) ? `<a class="btn" href="#/m/${+n + 1}">Лекция ${+n + 1}: ${esc(mod(+n + 1).short)} →</a>` : ''}</div>
       </div>${footer()}`;
   }
   function library() {
     app.innerHTML = nav('lib') + `<div class="wrap"><div class="sec-h" style="margin-top:40px"><h2>Все материалы курса</h2>
       <p>${plural(C.docs.length, 'материал', 'материала', 'материалов')}. Прочитано: ${Object.keys(st.read).length}. <button class="pill" data-act="search">${'Поиск по текстам'}</button></p></div>
-      ${C.modules.map((m) => `<div class="cat-h"><h2>${m.n}. ${esc(m.title)}</h2></div><div class="docs">${modDocs(m.n).map((d) => docCard(d)).join('')}</div>`).join('')}</div>${footer()}`;
+      ${C.modules.map((m) => `<div class="cat-h"><h2>${m.n}. ${esc(m.title)}</h2></div><div class="docs">${modDocs(m.n).map((d) => docCard(d)).join('')}</div>`).join('')}
+      ${progBox('Прогресс по всему курсу', `Прочитано ${Object.keys(st.read).length} из ${plural(C.docs.length, 'материала', 'материалов', 'материалов')} · пройдено тестов: ${Object.keys(st.quiz).length} из ${Object.keys(C.trainers).length}`, Math.round(100 * Object.keys(st.read).length / C.docs.length), 'all', 'Сбросить весь прогресс')}</div>${footer()}`;
   }
 
   /* ---------- загрузка документа ---------- */
@@ -202,7 +219,7 @@
     });
   }
   const neighbours = (d) => { const l = modDocs(d.m), i = l.indexOf(d); return [l[i - 1], l[i + 1]]; };
-  const origLink = (d) => `<a class="pill" href="${encodeURI(d.orig)}" download title="${esc(d.file)}">${'Скачать оригинал'} (.${d.ext})</a>`;
+  const origLink = (d) => !d.orig ? '' : `<a class="pill" href="${encodeURI(d.orig)}" download title="${esc(d.file)}">${'Скачать оригинал'} (.${d.ext})</a>`;
   const docFoot = (d) => { const [p, nx] = neighbours(d); return `<div class="rfoot">${p ? `<a class="doc" href="#/d/${p.id}"><span><small>← Предыдущий материал</small><b>${esc(p.title)}</b></span></a>` : ''}
     ${nx ? `<a class="doc" href="#/d/${nx.id}"><span><small>Следующий материал →</small><b>${esc(nx.title)}</b></span></a>` : `<a class="doc" href="#/m/${d.m}"><span><small>Материалы лекции закончились</small><b>К списку лекции ${d.m}</b></span></a>`}</div>`; };
   const markRead = (d, v) => { if (v) st.read[d.id] = 1; else delete st.read[d.id]; save(); };
@@ -232,19 +249,24 @@
         <div class="rtools"><span>${docMeta(d)}</span><span class="sp"></span>
           <button class="pill" data-fs="-1" aria-label="Уменьшить шрифт">A−</button><button class="pill" data-fs="1" aria-label="Увеличить шрифт">A+</button>
           ${origLink(d)}<button class="pill ${st.read[d.id] ? 'on' : ''}" data-read>${st.read[d.id] ? '✓ Прочитано' : 'Отметить прочитанным'}</button></div>
-        ${d.type === 'scan' ? '<p class="prose callout" style="background:var(--mint);border-left:5px solid var(--teal);padding:14px 18px;border-radius:0 16px 16px 0;margin-bottom:24px">Текст распознан со сканов пособия. Таблицы и схемы смотрите в оригинале — нажмите «показать оригинал» у номера страницы.</p>' : ''}
+        ${d.book ? `<p class="prose callout" style="background:var(--mint);border-left:5px solid var(--teal);padding:14px 18px;border-radius:0 16px 16px 0;margin-bottom:24px">Дополнительный материал из учебника: страницы ${d.range} по фотографиям, текст приведён полностью. У каждого номера страницы есть кнопка «показать оригинал» — сверяйте таблицы и рисунки с фотографией страницы. Нажмите на рисунок, чтобы открыть страницу целиком.</p>`
+          : d.type === 'scan' ? '<p class="prose callout" style="background:var(--mint);border-left:5px solid var(--teal);padding:14px 18px;border-radius:0 16px 16px 0;margin-bottom:24px">Текст распознан со сканов пособия. Таблицы и схемы смотрите в оригинале — нажмите «показать оригинал» у номера страницы.</p>' : ''}
         <div class="prose">${secs.map((s, i) => `<section id="sec${i}">${s.t ? `<h2>${esc(s.t)}</h2>` : ''}${s.h}</section>`).join('')}</div>
         ${docFoot(d)}</article></div>${footer()}`;
     document.documentElement.style.setProperty('--fs', st.fs);
     const prose = $('.prose', app);
     if (App.hl) highlight(prose, App.hl);
-    if (pos != null && $('#sec' + pos)) setTimeout(() => ($('#sec' + pos + ' mark') || $('#sec' + pos)).scrollIntoView({ block: 'start' }), 60);
+    const hit = App.at && pos != null && $$('#sec' + pos + ' :is(p,li,tr)', app).find((el) => el.textContent.replace(/\s+/g, ' ').includes(App.at));
+    // Дважды: разделы с content-visibility меняют высоту после первой прокрутки
+    const jump = (el, block) => [60, 450].forEach((ms) => setTimeout(() => el.isConnected && el.scrollIntoView({ block, behavior: 'instant' }), ms));
+    if (hit) { hit.classList.add('src-hit'); jump(hit, 'center'); }
+    else if (pos != null && $('#sec' + pos)) jump($('#sec' + pos + ' mark') || $('#sec' + pos), 'start');
     const links = $$('.toc a', app);
     if (links.length) {
       const io = new IntersectionObserver((es) => es.forEach((e) => {
         if (!e.isIntersecting) return;
         links.forEach((a) => a.classList.toggle('on', 'sec' + a.dataset.i === e.target.id));
-        const on = $('.toc a.on', app); if (on) on.scrollIntoView({ block: 'nearest' });
+        const on = $('.toc a.on', app), box = on && on.parentNode; if (on) box.scrollTop = on.offsetTop - box.offsetTop - box.clientHeight / 2;
       }), { rootMargin: '-80px 0px -75% 0px' });
       $$('.prose section', app).forEach((s) => io.observe(s));
       App.cleanup.push(() => io.disconnect());
@@ -262,7 +284,7 @@
       if (fs) { st.fs = Math.min(1.5, Math.max(0.85, +(st.fs + 0.1 * fs.dataset.fs).toFixed(2))); save(); document.documentElement.style.setProperty('--fs', st.fs); }
       else if (e.target.closest('[data-read]')) setRead(!st.read[d.id]);
       else if (pm) lightbox(pm.dataset.scan);
-      else if (img) lightbox(img.src);
+      else if (img) lightbox(img.dataset.full || img.src);
     });
     App.cleanup.push(() => app.removeEventListener('click', App.readerClick));
   }
@@ -345,6 +367,54 @@
     }
   }
 
+  /* ---------- сброс прогресса (два шага подтверждения) ---------- */
+  function resetInfo(scope) {
+    const [kind, n] = scope.split(':'), m = n && mod(n);
+    if (kind === 'module') {
+      const ds = modDocs(n), read = ds.filter((d) => st.read[d.id]).length;
+      return { title: `Сбросить прогресс лекции ${m.n}?`, name: `лекции ${m.n} «${m.short}»`,
+        items: [`Отметки «Прочитано» будут сняты со всех материалов этой лекции (сейчас отмечено ${read} из ${ds.length}).`,
+          `Лучший результат теста по этой лекции будет удалён (сейчас: ${st.quiz[n] != null ? st.quiz[n] + '%' : 'тест ещё не пройден'}).`,
+          'Процент прохождения лекции вернётся к 0%. Прогресс остальных лекций не изменится.'],
+        run() { ds.forEach((d) => delete st.read[d.id]); delete st.quiz[n]; delete st.cards[n]; delete st.done[n]; } };
+    }
+    if (kind === 'quiz') {
+      return { title: `Сбросить результат теста по лекции ${m.n}?`, name: `теста по лекции ${m.n} «${m.short}»`,
+        items: [`Лучший результат теста будет удалён (сейчас: ${st.quiz[n] != null ? st.quiz[n] + '%' : 'тест ещё не пройден'}).`,
+          'Тест можно будет пройти заново — результат начнёт считаться с нуля.',
+          'Отметки о прочитанных материалах и результаты других тестов не изменятся.'],
+        run() { delete st.quiz[n]; } };
+    }
+    return { title: 'Сбросить весь прогресс на сайте?', name: 'всего сайта',
+      items: [`Отметки «Прочитано» будут сняты со всех материалов всех лекций (сейчас отмечено ${Object.keys(st.read).length} из ${C.docs.length}).`,
+        `Лучшие результаты всех тестов будут удалены (сейчас пройдено тестов: ${Object.keys(st.quiz).length}).`,
+        'Проценты прохождения всех лекций вернутся к 0%. Сами материалы и размер шрифта останутся как есть.'],
+      run() { ['read', 'quiz', 'cards', 'done'].forEach((k) => Object.keys(st[k]).forEach((x) => delete st[k][x])); } };
+  }
+  function confirmReset(scope) {
+    const info = resetInfo(scope);
+    overlay.hidden = false; document.body.style.overflow = 'hidden';
+    const step = (two) => {
+      overlay.innerHTML = `<div class="dialog" role="alertdialog" aria-modal="true" aria-labelledby="dlg-t">
+        <div class="dlg-step">Шаг ${two ? 2 : 1} из 2</div><h3 id="dlg-t">${two ? 'Подтвердите сброс' : esc(info.title)}</h3>
+        ${two ? `<p>Вы действительно хотите сбросить прогресс ${esc(info.name)}? <b>Это действие нельзя отменить</b> — восстановить отметки и результаты не получится.</p>`
+          : `<p>Что произойдёт, если продолжить:</p><ul>${info.items.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>`}
+        <div class="dlg-btns"><button class="btn ghost" data-no>${two ? 'Нет, оставить как есть' : 'Отмена'}</button><button class="btn ${two ? 'danger' : ''}" data-yes>${two ? 'Да, сбросить' : 'Продолжить'}</button></div></div>`;
+      $('[data-no]', overlay).onclick = closeOverlay;
+      $('[data-yes]', overlay).onclick = () => {
+        if (!two) return step(true);
+        info.run(); save(); closeOverlay(); route();
+        toast('Прогресс сброшен — проценты считаются с нуля.');
+      };
+      $('[data-no]', overlay).focus();
+    };
+    step(false);
+  }
+  function toast(text) {
+    const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = text;
+    document.body.appendChild(t); setTimeout(() => t.remove(), 3600);
+  }
+
   /* ---------- маршрутизация ---------- */
   function reveal() {
     const io = new IntersectionObserver((es) => es.forEach((e) => {
@@ -361,6 +431,7 @@
     App.cleanup.splice(0).forEach((f) => f());
     const [, a, b, c] = hash.split('?')[0].split('/');
     App.hl = App.pendingHl || null; App.pendingHl = null;
+    try { App.at = decodeURIComponent(hash.split('?at=')[1] || ''); } catch (e) { App.at = ''; }
     if (a === 'm') modulePage(b);
     else if (a === 'd') docPage(b, c);
     else if (a === 'lib') library();
@@ -371,7 +442,9 @@
     reveal();
   }
   document.addEventListener('click', (e) => {
-    if (e.target.closest('[data-act="search"]')) openSearch();
+    const rs = e.target.closest('[data-reset]');
+    if (rs) confirmReset(rs.dataset.reset);
+    else if (e.target.closest('[data-act="search"]')) openSearch();
     else if (e.target === overlay || e.target.closest('.lightbox')) closeOverlay();
   });
   document.addEventListener('keydown', (e) => {
