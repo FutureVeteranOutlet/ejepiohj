@@ -395,3 +395,4 @@ tr.src-hit{box-shadow:none}tr.src-hit td{background:#FFE58A}
 .prose .tcap{margin:1.4em 0 .5em}
 .prose .gap{font-size:.86em;color:var(--muted);background:var(--card);border-radius:14px;padding:10px 14px}
 .tbl td{overflow-wrap:normal;word-break:normal;hyphens:auto;min-width:112px}
+.toast{pointer-events:none}
