@@ -58,18 +58,18 @@
   /* ---------- главная ---------- */
   function heroStack() {
     const L = [
-      { m: 4, y: 78, t: 'Сознание', s: 'Лекция 4 · комы', side: 1, plate: '#7A1E12', rim: '#57130B',
-        art: '<path d="M-34 6C-44-4-38-22-24-22-22-36-2-40 6-30 18-40 38-30 34-14 46-8 44 12 30 14 28 26 8 28 0 20-10 30-32 24-34 6Z" fill="#FFB7A5" stroke="#3A0B08" stroke-width="2.5"/><path d="M0-30V20M-18-8q8 6 16 0M6-4q8-8 18-2M-14 10q6-6 12 0M10 10q6 4 12-2" fill="none" stroke="#3A0B08" stroke-width="2.2" stroke-linecap="round"/>' },
-      { m: 3, y: 196, t: 'Дыхание', s: 'Лекция 3 · ОДН', side: -1, plate: '#0E7A6E', rim: '#095A51',
-        art: '<g class="breathe"><path d="M-8-18C-26-16-40 6-40 26c0 10 10 10 18 6 10-5 14-10 14-20Z" fill="#A6E7D8" stroke="#3A0B08" stroke-width="2.5"/><path d="M8-18C26-16 40 6 40 26c0 10-10 10-18 6-10-5-14-10-14-20Z" fill="#A6E7D8" stroke="#3A0B08" stroke-width="2.5"/></g><path d="M0-40v26M0-14l-8 8M0-14l8 8" fill="none" stroke="#3A0B08" stroke-width="3" stroke-linecap="round"/>' },
-      { m: 2, y: 314, t: 'Кровообращение', s: 'Лекция 2 · сердце и шок', side: 1, plate: '#FADBA9', rim: '#E9BF80',
-        art: '<path class="beat" d="M0-10C-10-28-36-18-36 4c0 20 24 32 36 44 12-12 36-24 36-44 0-22-26-32-36-14Z" fill="#EE3F17" stroke="#3A0B08" stroke-width="2.5"/>' },
-      { m: 1, y: 432, t: 'Реанимация', s: 'Лекция 1 · СЛР', side: -1, plate: '#3A0B08', rim: '#1F0403',
+      { m: 1, y: 78, t: 'Реанимация', s: 'Лекция 1 · СЛР', side: 1, plate: '#3A0B08', rim: '#1F0403',
         art: '<rect x="-46" y="-36" width="92" height="60" rx="12" fill="#FFF6E1" stroke="#3A0B08" stroke-width="2.5"/><path class="ecg-run" d="M-38-6h16l6-16 10 34 8-26 5 8h30" fill="none" stroke="#EE3F17" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>' },
+      { m: 2, y: 196, t: 'Кровообращение', s: 'Лекция 2 · сердце и шок', side: -1, plate: '#FADBA9', rim: '#E9BF80',
+        art: '<path class="beat" d="M0-10C-10-28-36-18-36 4c0 20 24 32 36 44 12-12 36-24 36-44 0-22-26-32-36-14Z" fill="#EE3F17" stroke="#3A0B08" stroke-width="2.5"/>' },
+      { m: 3, y: 314, t: 'Дыхание', s: 'Лекция 3 · ОДН', side: 1, plate: '#0E7A6E', rim: '#095A51',
+        art: '<g class="breathe"><path d="M-8-18C-26-16-40 6-40 26c0 10 10 10 18 6 10-5 14-10 14-20Z" fill="#A6E7D8" stroke="#3A0B08" stroke-width="2.5"/><path d="M8-18C26-16 40 6 40 26c0 10-10 10-18 6-10-5-14-10-14-20Z" fill="#A6E7D8" stroke="#3A0B08" stroke-width="2.5"/></g><path d="M0-40v26M0-14l-8 8M0-14l8 8" fill="none" stroke="#3A0B08" stroke-width="3" stroke-linecap="round"/>' },
+      { m: 4, y: 432, t: 'Сознание', s: 'Лекция 4 · комы', side: -1, plate: '#7A1E12', rim: '#57130B',
+        art: '<path d="M-34 6C-44-4-38-22-24-22-22-36-2-40 6-30 18-40 38-30 34-14 46-8 44 12 30 14 28 26 8 28 0 20-10 30-32 24-34 6Z" fill="#FFB7A5" stroke="#3A0B08" stroke-width="2.5"/><path d="M0-30V20M-18-8q8 6 16 0M6-4q8-8 18-2M-14 10q6-6 12 0M10 10q6 4 12-2" fill="none" stroke="#3A0B08" stroke-width="2.2" stroke-linecap="round"/>' },
       { m: 5, y: 550, t: 'Яды и травмы', s: 'Лекция 5 · отравления', side: 1, plate: '#EE3F17', rim: '#B92C0A',
         art: '<path d="M-7-36v24L-28 24c-4 8 2 14 10 14h36c8 0 14-6 10-14L7-12v-24" fill="#FFF6E1" stroke="#3A0B08" stroke-width="2.5" stroke-linejoin="round"/><path d="M-19 10h38l9 14c4 8-2 14-10 14h-36c-8 0-14-6-10-14Z" fill="#FFC53D" stroke="#3A0B08" stroke-width="2.5" stroke-linejoin="round"/><path d="M-11-36h22" stroke="#3A0B08" stroke-width="3.5" stroke-linecap="round"/><circle cx="-6" cy="24" r="3.500" fill="#FFF6E1"/><circle cx="8" cy="18" r="2.500" fill="#FFF6E1"/>' },
     ];
-    return `<svg viewBox="0 0 600 640" role="img" aria-label="Пять тем курса">${L.map((l) => {
+    const wide = `<svg class="st-wide" viewBox="0 0 600 640" role="img" aria-label="Пять тем курса">${L.map((l) => {
       const px = l.side > 0 ? 428 : 0, lx1 = l.side > 0 ? 428 : 172, lx2 = l.side > 0 ? 398 : 202;
       return `<g class="layer"><ellipse cx="300" cy="${l.y + 28}" rx="112" ry="26" fill="rgba(58,11,8,.12)"/>
         <ellipse cx="300" cy="${l.y + 12}" rx="108" ry="27" fill="${l.rim}"/><ellipse cx="300" cy="${l.y + 2}" rx="108" ry="27" fill="${l.plate}"/>
@@ -78,6 +78,14 @@
         <a class="callout" href="#/m/${l.m}"><rect x="${px}" y="${l.y - 25}" width="172" height="50" rx="25"/>
           <text x="${px + 86}" y="${l.y - 3}" text-anchor="middle">${l.t}</text><text class="sm" x="${px + 86}" y="${l.y + 14}" text-anchor="middle">${l.s}</text></a>`;
     }).join('')}</svg>`;
+    // phones: plates on the left, all callouts on the right so the labels stay readable
+    const narrow = `<svg class="st-narrow" viewBox="0 0 420 640" role="img" aria-label="Пять тем курса">${L.map((l) => `<g class="layer"><ellipse cx="104" cy="${l.y + 28}" rx="100" ry="24" fill="rgba(58,11,8,.12)"/>
+        <ellipse cx="104" cy="${l.y + 12}" rx="96" ry="25" fill="${l.rim}"/><ellipse cx="104" cy="${l.y + 2}" rx="96" ry="25" fill="${l.plate}"/>
+        <g transform="translate(104 ${l.y - 30})">${l.art}</g></g>
+        <path class="lead-line" d="M222 ${l.y}H190"/><circle cx="190" cy="${l.y}" r="3.500" fill="#3A0B08"/>
+        <a class="callout" href="#/m/${l.m}"><rect x="222" y="${l.y - 31}" width="196" height="62" rx="31"/>
+          <text x="320" y="${l.y - 4}" text-anchor="middle">${l.t}</text><text class="sm" x="320" y="${l.y + 17}" text-anchor="middle">${l.s}</text></a>`).join('')}</svg>`;
+    return wide + narrow;
   }
 
   function home() {

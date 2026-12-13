@@ -28,7 +28,7 @@
         const wrong = Q.filter((_, k) => !res[k]);
         box.innerHTML = `<div class="qcard result">${ring(pct)}<h3 style="font-size:1.5rem">${res.filter(Boolean).length} из ${Q.length} — ${verdict(pct)}</h3>
           <div class="qfoot" style="justify-content:center"><button class="btn" data-again>Пройти ещё раз</button><a class="btn ghost" href="#/t/${n}/cards">К карточкам</a><a class="btn ghost" href="#/m/${n}">К лекции</a></div></div>
-          ${wrong.length ? `<h3 style="margin:30px 0 14px;font-size:1.6rem">Разбор ошибок</h3>` + wrong.map((q) => `<div class="qcard" style="margin-bottom:12px"><h3>${esc(q.q)}</h3><div class="opt ok"><i>✓</i><span>${esc(q.opts[q.right])}</span></div><div class="expl">${esc(q.explain)}<div style="margin-top:10px">${srcLink(q.src)}</div></div></div>`).join('') : ''}`;
+          ${wrong.length ? `<h3 style="margin:30px 0 14px;font-size:1.6rem">Разбор ошибок</h3>` + wrong.map((q) => `<div class="qcard" style="margin-bottom:12px"><h3>${esc(q.q)}</h3><div class="opt ok"><i>✓</i><span>${esc(q.opts[q.right])}</span></div><div class="expl">${esc(q.explain)}<div style="margin-top:10px">${srcLink(q)}</div></div></div>`).join('') : ''}`;
         animateRing(box); $('[data-again]', box).onclick = () => quiz(n, T, box);
         return;
       }
@@ -39,7 +39,7 @@
       $$('.opt', box).forEach((b) => b.onclick = () => {
         const k = +b.dataset.k; res[i] = k === q.right;
         $$('.opt', box).forEach((o, j) => { o.disabled = true; if (j === q.right) o.classList.add('ok'); else if (j === k) o.classList.add('bad'); });
-        $('.slot', box).innerHTML = `<div class="expl"><b>${res[i] ? 'Верно.' : 'Неверно.'}</b> ${esc(q.explain)}<div style="margin-top:10px">${srcLink(q.src)}</div></div>`;
+        $('.slot', box).innerHTML = `<div class="expl"><b>${res[i] ? 'Верно.' : 'Неверно.'}</b> ${esc(q.explain)}<div style="margin-top:10px">${srcLink(q)}</div></div>`;
         const nx = $('[data-next]', box); nx.hidden = false; nx.focus(); nx.onclick = () => { i++; draw(); };
       });
     };
@@ -95,7 +95,7 @@
         const b = e.target.closest('button'); if (!b) return;
         if (+b.dataset.i === next) {
           next++; b.querySelector('i').textContent = next; $('#done', box).appendChild(b); $('#done', box).classList.add('done');
-          if (next === o.steps.length) $('.slot', box).innerHTML = `<div class="expl"><b>Алгоритм собран.</b> Ошибок: ${miss}. ${srcLink(o.src)} ${T.order[k + 1] ? '<button class="pill" data-nx>Следующий алгоритм →</button>' : ''}</div>`;
+          if (next === o.steps.length) $('.slot', box).innerHTML = `<div class="expl"><b>Алгоритм собран.</b> Ошибок: ${miss}. ${srcLink(o)} ${T.order[k + 1] ? '<button class="pill" data-nx>Следующий алгоритм →</button>' : ''}</div>`;
           const nx = $('[data-nx]', box); if (nx) nx.onclick = () => { k++; draw(); };
         } else { miss++; b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 400); }
       };
