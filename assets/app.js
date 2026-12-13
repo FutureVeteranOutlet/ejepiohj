@@ -94,9 +94,7 @@
   function home() {
     const firstDeck = C.docs.find((d) => d.id === 's011') || C.docs.find((d) => d.type === 'slides');
     const vid = C.docs.find((d) => d.type === 'video');
-    const totals = { docs: C.docs.filter((d) => !d.book).length, slides: C.docs.reduce((a, d) => a + (d.count || 0), 0),
-      q: Object.values(C.trainers).reduce((a, t) => a + t.quiz.length + t.flashcards.length + t.cases.length * 3, 0),
-      pages: Math.round(C.docs.reduce((a, d) => a + (d.chars || 0), 0) / 1800) };
+    const totals = { docs: C.docs.filter((d) => !d.book).length, slides: C.docs.reduce((a, d) => a + (d.count || 0), 0) };
     const next = C.docs.find((d) => d.cat === 'lecture' && !st.read[d.id]) || C.docs[0];
     const areas = ['a', 'b', 'c', 'd', 'e'], books = C.docs.filter((d) => d.book);
     app.innerHTML = `
@@ -151,12 +149,6 @@
       <div class="sec-h reveal"><h2>Учебник: дополнительный материал</h2><p>Главы учебника по базовой сердечно-лёгочной реанимации и уходу за пациентами в критических состояниях — полностью, с таблицами, рисунками и фотографиями страниц.</p></div>
       <div class="docs">${books.map((d) => docCard(d)).join('')}</div></section>` : ''}
 
-    <section class="blk wrap"><div class="stats">
-      <div class="stat reveal"><b data-count="${totals.docs}">0</b><span>материалов преподавателя — полностью</span></div>
-      <div class="stat reveal"><b data-count="${totals.slides}">0</b><span>слайдов презентаций</span></div>
-      <div class="stat reveal"><b data-count="${totals.pages}">0</b><span>страниц текста лекций и пособий</span></div>
-      <div class="stat reveal"><b data-count="${totals.q}">0</b><span>вопросов и заданий для самопроверки</span></div>
-    </div></section>
 
     <section class="blk wrap" id="trainers">
       <div class="sec-h reveal"><h2>Тренажёры и калькуляторы</h2><p>Отработайте навыки до автоматизма. Результаты сохраняются в этом браузере.</p></div>

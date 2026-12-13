@@ -115,10 +115,6 @@ a.card:hover,button.card:hover{transform:translateY(-5px);box-shadow:0 22px 40px
 .card:hover .fan img:nth-child(1){transform:rotate(-14deg) translateX(-8px)}.card:hover .fan img:nth-child(3){transform:rotate(16deg) translateX(8px)}
 .cta h2{font-size:clamp(1.8rem,3.2vw,2.8rem);color:var(--cream);margin-bottom:10px}
 .cta .btn{margin-top:22px;align-self:flex-start}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
-.stat{background:var(--card);border-radius:var(--r);padding:24px}
-.stat b{display:block;font:700 clamp(2.2rem,4.4vw,3.6rem)/1 var(--head);color:var(--red)}
-.stat span{font-size:.9rem;color:var(--muted)}
 .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .grid4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
 .tool-ico{width:58px;height:58px;border-radius:18px;background:var(--cream);display:grid;place-items:center;margin-bottom:18px;color:var(--red)}
@@ -327,7 +323,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px}
   .hero{grid-template-columns:1fr}.hero-l{padding:24px 24px 40px;min-height:78vh}.hero-top nav{display:none}
   .hero-r{padding:20px 12px}.hero-tools{position:absolute;top:-70px;right:20px}
   .bento{grid-template-columns:1fr 1fr;grid-template-areas:"a b" "c d" "e v" "p p" "cta cta" "img img"}
-  .stats,.grid4{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr 1fr}
+  .grid4{grid-template-columns:1fr 1fr}.grid3{grid-template-columns:1fr 1fr}
   .reader{grid-template-columns:minmax(0,1fr);gap:18px}.toc{position:static;max-height:240px}
   .cpr,.two{grid-template-columns:1fr}.sticky-res{position:static}
   .doc.lead{grid-column:auto}
@@ -344,7 +340,7 @@ input[type=range]{width:100%;accent-color:var(--red);height:28px}
   .hero-r{padding:26px 20px 8px}.hero-r::before{display:none}.stack{min-height:0}
   .st-wide{display:none}.st-narrow{display:block}
   .sec-h{margin-bottom:18px;flex-direction:column;align-items:flex-start;gap:8px}.card{padding:20px;border-radius:22px}
-  .stats .stat{text-align:center}
+
   .mhead{border-radius:0 0 26px 26px;padding:30px 0 34px}.mhead .big{font-size:13rem;bottom:-40px}
   .btn{white-space:normal;text-align:center;justify-content:center}
   .toc{border-radius:18px;padding:14px}.rtools{margin-bottom:18px}
