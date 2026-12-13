@@ -61,9 +61,9 @@ for d in course['docs']:
                 rows.append((i, '', set(stems(s['t'])), len(s['t'])))
     passages[d['id']] = rows
 
-text_ids = {d['id'] for d in course['docs'] if d['type'] in ('text', 'scan')}
+text_ids = {d['id'] for d in course['docs'] if d['type'] in ('text', 'scan') and d.get('cat') != 'master'}
 by_mod = {}
-for d in course['docs']:
+for d in (d for d in course['docs'] if d.get('cat') != 'master'):
     by_mod.setdefault(d['m'], []).append(d['id'])
 
 

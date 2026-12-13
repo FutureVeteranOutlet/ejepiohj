@@ -35,19 +35,23 @@
     drop: '<svg viewBox="0 0 24 24"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/></svg>',
     down: '<svg viewBox="0 0 24 24"><path d="M12 4v12m0 0-5-5m5 5 5-5M5 20h14"/></svg>',
   };
-  const catIcon = { lecture: 'book', text: 'text', slides: 'slides', scan: 'scan', algo: 'algo', practice: 'practice', tests: 'tests', video: 'video', textbook: 'book' };
+  const catIcon = { lecture: 'book', text: 'text', slides: 'slides', scan: 'scan', algo: 'algo', practice: 'practice', tests: 'tests', video: 'video', textbook: 'book', master: 'pulse' };
 
   const docMeta = (d) => d.type === 'slides' ? plural(d.count, 'слайд', 'слайда', 'слайдов')
     : d.type === 'video' ? 'видео · MP4'
       : (d.pages ? plural(d.pages, 'страница', 'страницы', 'страниц') + ' · ' : '') + '≈ ' + plural(d.mins, 'минута', 'минуты', 'минут') + ' чтения';
-  const modDocs = (n) => C.docs.filter((d) => d.m === +n);
+  const modDocs = (n) => C.docs.filter((d) => d.m === +n && !d.master);
+  /* суперлекция: части и главы в порядке чтения */
+  const MP = C.master || [], MAS = C.docs.filter((d) => d.master);
+  const partDocs = (n) => MAS.filter((d) => d.part === +n);
+  const masterProgress = (ds) => ds.length ? Math.round(100 * ds.filter((d) => st.read[d.id]).length / ds.length) : 0;
   const modProgress = (n) => { const ds = modDocs(n); return Math.round(100 * ds.filter((d) => st.read[d.id]).length / ds.length); };
 
   function nav(active) {
     return `<header class="nav"><div class="wrap">
       <a class="logo" href="#/"><i>${I.pulse}</i><span>Реаниматология</span></a>
-      <nav>${C.modules.map((m) => `<a href="#/m/${m.n}" class="${active === m.n ? 'on' : ''}">${m.n}. ${esc(m.short)}</a>`).join('')}
-        <a href="#/lib" class="${active === 'lib' ? 'on' : ''}">Все материалы</a></nav>
+      <nav>${MAS.length ? `<a href="#/s" class="${active === 's' ? 'on' : ''}">Суперлекция</a>` : ''}${C.modules.map((m) => `<a href="#/m/${m.n}" class="${active === m.n ? 'on' : ''}">${m.n}. ${esc(m.short)}</a>`).join('')}
+        <a href="#/lib" class="${active === 'lib' ? 'on' : ''}">Материалы</a></nav>
       <button class="ico" data-act="search" aria-label="Поиск по курсу" title="Поиск ( / )">${I.search}</button>
     </div></header>`;
   }
@@ -106,12 +110,14 @@
           <svg style="left:46%;top:34%;width:70px" viewBox="0 0 100 100"><path d="M36 6h28v30h30v28H64v30H36V64H6V36h30z"/></svg>
         </div>
         <div class="hero-top"><a class="logo" href="#/"><i>${I.pulse}</i><span>Реаниматология</span></a>
-          <nav><a href="#lectures">Лекции</a><a href="#textbook">Учебник</a><a href="#trainers">Тренажёры</a><a href="#video">Видео</a><a href="#/lib">Материалы</a></nav></div>
+          <nav>${MAS.length ? '<a href="#/s">Суперлекция</a>' : ''}<a href="#lectures">Лекции</a><a href="#textbook">Учебник</a><a href="#trainers">Тренажёры</a><a href="#video">Видео</a><a href="#/lib">Материалы</a></nav></div>
         <h1><span>Реаниматология —</span><span>весь курс</span><span>неотложных</span><span>состояний</span></h1>
         <div class="hero-sub"><p>Пять лекций, ${totals.docs} материалов преподавателя, главы учебника, ${totals.slides} слайдов, видео и тренажёры.
           Ничего не сокращено: читайте, листайте, отрабатывайте алгоритмы и проверяйте себя перед экзаменом.</p></div>
-        <div class="hero-cta"><a class="btn" href="#/d/${next.id}">${Object.keys(st.read).length ? 'Продолжить обучение' : 'Начать с лекции 1'}</a>
-          <a class="btn ghost" href="#/lib">Смотреть все материалы</a></div>
+        <div class="hero-cta">${MAS.length ? `<a class="btn" href="#/d/${(MAS.find((d) => !st.read[d.id]) || MAS[0]).id}">${MAS.some((d) => st.read[d.id]) ? 'Продолжить суперлекцию' : 'Читать суперлекцию'}</a>
+          <a class="btn ghost" href="#/d/${next.id}">Лекции преподавателя</a>`
+          : `<a class="btn" href="#/d/${next.id}">${Object.keys(st.read).length ? 'Продолжить обучение' : 'Начать с лекции 1'}</a>
+          <a class="btn ghost" href="#/lib">Смотреть все материалы</a>`}</div>
       </div>
       <div class="hero-r">
         <div class="hero-tools"><button class="ico" data-act="search" aria-label="Поиск" title="Поиск ( / )">${I.search}</button>
@@ -121,6 +127,12 @@
         <div class="stack">${heroStack()}</div>
       </div>
     </div>
+
+    ${MAS.length ? `<section class="blk wrap" id="master">
+      <div class="sec-h reveal"><h2>Суперлекция — главный текст курса</h2><p>Всё из лекций, учебника, пособий и презентаций собрано в один связный текст: каждая тема изложена один раз, но полностью — с рисунками учебника, слайдами и видео. Цифры-ссылки в тексте ведут к первоисточнику.</p></div>
+      <div class="grid3">${MP.map((p) => { const ds = partDocs(p.n); return `<a class="card reveal" href="#/s/${p.n}"><div class="num">ЧАСТЬ ${p.n}</div><h3>${esc(p.title)}</h3><p>${esc(p.lead)}</p>
+        <div class="meta"><span>${plural(ds.length, 'глава', 'главы', 'глав')}</span><span class="pbar"><i style="width:${masterProgress(ds)}%"></i></span><span>${masterProgress(ds)}%</span></div></a>`; }).join('')}</div>
+    </section>` : ''}
 
     <section class="blk wrap" id="lectures">
       <div class="sec-h reveal"><h2>Пять лекций курса</h2><p>У каждой темы — основная лекция, дополнительные тексты, презентации, пособия, тесты и свои тренажёры.</p></div>
@@ -176,12 +188,14 @@
     const m = mod(n); if (!m) return home();
     const ds = modDocs(n), t = C.trainers[n];
     const chips = t ? t.keyNumbers.map((k) => `<span class="chip"><b>${esc(k.value)}</b><span>${esc(k.label)}</span></span>`).join('') : '';
-    const lec = ds.find((d) => d.cat === 'lecture');
+    const lec = ds.find((d) => d.cat === 'lecture'), pd = partDocs(n);
     app.innerHTML = nav(m.n) + `<div class="mhead"><div class="wrap"><div class="crumb">Лекция ${m.n} из ${C.modules.length}</div>
       <h1>${esc(m.title)}</h1><p>${esc(m.lead)}</p>
-      <div class="hero-cta" style="margin:0"><a class="btn" href="#/d/${lec.id}">Читать лекцию</a>${t ? `<a class="btn ghost" href="#/t/${n}/quiz">Пройти тест</a><a class="btn ghost" href="#/t/${n}/cards">Карточки</a>` : ''}</div>
+      <div class="hero-cta" style="margin:0">${pd.length ? `<a class="btn" href="#/s/${m.n}">Суперлекция по теме</a>` : ''}<a class="btn ${pd.length ? 'ghost' : ''}" href="#/d/${lec.id}">Читать лекцию</a>${t ? `<a class="btn ghost" href="#/t/${n}/quiz">Пройти тест</a><a class="btn ghost" href="#/t/${n}/cards">Карточки</a>` : ''}</div>
       <div class="big">${m.n}</div></div></div>
       <div class="wrap">${chips ? `<div class="ticker" aria-label="Ключевые цифры лекции"><div>${chips}${chips}</div></div>` : ''}
+      ${pd.length ? `<div class="cat-h reveal"><h2>Суперлекция</h2><span>главный текст темы: всё из материалов ниже в одном месте · ${pd.length}</span></div>
+        <div class="docs">${pd.map((d) => docCard(d)).join('')}</div>` : ''}
       ${C.cats.map((c) => { const list = ds.filter((d) => d.cat === c.id); return list.length ? `<div class="cat-h reveal"><h2>${esc(c.title)}</h2><span>${esc(c.hint)} · ${list.length}</span></div>
         <div class="docs">${list.map((d, i) => docCard(d, c.id === 'lecture' && i === 0)).join('')}</div>` : ''; }).join('')}
       ${t ? `<div class="cat-h reveal"><h2>Проверь себя</h2><span>интерактивные задания по лекции</span></div><div class="grid4">
@@ -192,9 +206,25 @@
       <div class="rfoot">${mod(+n - 1) ? `<a class="btn ghost" href="#/m/${+n - 1}">← Лекция ${+n - 1}</a>` : '<span></span>'}${mod(+n + 1) ? `<a class="btn" href="#/m/${+n + 1}">Лекция ${+n + 1}: ${esc(mod(+n + 1).short)} →</a>` : ''}</div>
       </div>${footer()}`;
   }
+  function masterPage(partN) {
+    if (!MAS.length) return home();
+    let k = 0;
+    const mins = MAS.reduce((a, d) => a + d.mins, 0);
+    app.innerHTML = nav('s') + `<div class="mhead"><div class="wrap"><div class="crumb">Главный текст курса</div>
+      <h1>Суперлекция</h1><p>Единый текст по всему курсу реаниматологии: в нём объединена информация лекций преподавателя, учебника, методических пособий и презентаций. Каждая тема изложена один раз и полностью, с рисунками, слайдами и видео; цифры-ссылки ведут к первоисточнику. Сами лекции, учебник и презентации остаются в разделах лекций.</p>
+      <div class="hero-cta" style="margin:0"><a class="btn" href="#/d/${(MAS.find((d) => !st.read[d.id]) || MAS[0]).id}">${MAS.some((d) => st.read[d.id]) ? 'Продолжить чтение' : 'Начать с первой главы'}</a></div>
+      <div class="big">Σ</div></div></div>
+      <div class="wrap"><p class="mstat">${plural(MP.length, 'часть', 'части', 'частей')} · ${plural(MAS.length, 'глава', 'главы', 'глав')} · ≈ ${plural(Math.round(mins / 60), 'час', 'часа', 'часов')} чтения</p>
+      ${MP.map((p) => { const ds = partDocs(p.n); return `<div class="cat-h reveal" id="part${p.n}"><h2>Часть ${p.n}. ${esc(p.title)}</h2><span>${esc(p.lead)} · прочитано ${masterProgress(ds)}%</span></div>
+        <div class="docs chapters">${ds.map((d) => `<a class="doc ${st.read[d.id] ? 'done' : ''}" href="#/d/${d.id}"><span class="ti chn">${++k}</span><span><b>${esc(d.title)}</b><small>${esc(d.about || '')}</small><small>${docMeta(d)}</small></span></a>`).join('')}</div>`; }).join('')}
+      ${progBox('Прогресс суперлекции', `Прочитано ${MAS.filter((d) => st.read[d.id]).length} из ${plural(MAS.length, 'главы', 'глав', 'глав')}`, masterProgress(MAS), 'master', 'Сбросить прогресс суперлекции')}
+      </div>${footer()}`;
+    if (partN && $('#part' + partN)) setTimeout(() => $('#part' + partN).scrollIntoView({ block: 'start', behavior: 'instant' }), 60);
+  }
   function library() {
     app.innerHTML = nav('lib') + `<div class="wrap"><div class="sec-h" style="margin-top:40px"><h2>Все материалы курса</h2>
       <p>${plural(C.docs.length, 'материал', 'материала', 'материалов')}. Прочитано: ${Object.keys(st.read).length}. <button class="pill" data-act="search">${'Поиск по текстам'}</button></p></div>
+      ${MAS.length ? `<div class="cat-h"><h2>Суперлекция</h2><span>главный текст курса · <a href="#/s">оглавление</a></span></div><div class="docs">${MAS.map((d) => docCard(d)).join('')}</div>` : ''}
       ${C.modules.map((m) => `<div class="cat-h"><h2>${m.n}. ${esc(m.title)}</h2></div><div class="docs">${modDocs(m.n).map((d) => docCard(d)).join('')}</div>`).join('')}
       ${progBox('Прогресс по всему курсу', `Прочитано ${Object.keys(st.read).length} из ${plural(C.docs.length, 'материала', 'материалов', 'материалов')} · пройдено тестов: ${Object.keys(st.quiz).length} из ${Object.keys(C.trainers).length}`, Math.round(100 * Object.keys(st.read).length / C.docs.length), 'all', 'Сбросить весь прогресс')}</div>${footer()}`;
   }
@@ -210,16 +240,18 @@
       document.head.appendChild(s);
     });
   }
-  const neighbours = (d) => { const l = modDocs(d.m), i = l.indexOf(d); return [l[i - 1], l[i + 1]]; };
+  const neighbours = (d) => { const l = d.master ? MAS : modDocs(d.m), i = l.indexOf(d); return [l[i - 1], l[i + 1]]; };
+  const docMod = (d) => d.master ? { n: 's' } : mod(d.m);
   const origLink = (d) => !d.orig ? '' : `<a class="pill" href="${encodeURI(d.orig)}" download title="${esc(d.file)}">${'Скачать оригинал'} (.${d.ext})</a>`;
-  const docFoot = (d) => { const [p, nx] = neighbours(d); return `<div class="rfoot">${p ? `<a class="doc" href="#/d/${p.id}"><span><small>← Предыдущий материал</small><b>${esc(p.title)}</b></span></a>` : ''}
-    ${nx ? `<a class="doc" href="#/d/${nx.id}"><span><small>Следующий материал →</small><b>${esc(nx.title)}</b></span></a>` : `<a class="doc" href="#/m/${d.m}"><span><small>Материалы лекции закончились</small><b>К списку лекции ${d.m}</b></span></a>`}</div>`; };
+  const docFoot = (d) => { const [p, nx] = neighbours(d); return `<div class="rfoot">${p ? `<a class="doc" href="#/d/${p.id}"><span><small>← ${d.master ? 'Предыдущая глава' : 'Предыдущий материал'}</small><b>${esc(p.title)}</b></span></a>` : ''}
+    ${nx ? `<a class="doc" href="#/d/${nx.id}"><span><small>${d.master ? 'Следующая глава' : 'Следующий материал'} →</small><b>${esc(nx.title)}</b></span></a>` : d.master ? '<a class="doc" href="#/s"><span><small>Это последняя глава</small><b>К оглавлению суперлекции</b></span></a>' : `<a class="doc" href="#/m/${d.m}"><span><small>Материалы лекции закончились</small><b>К списку лекции ${d.m}</b></span></a>`}</div>`; };
   const markRead = (d, v) => { if (v) st.read[d.id] = 1; else delete st.read[d.id]; save(); };
 
   function docPage(id, pos) {
     const d = byId[id]; if (!d) return home();
-    const m = mod(d.m);
-    const head = `<a class="crumb" href="#/m/${m.n}">← Лекция ${m.n}. ${esc(m.short)}</a><h1>${esc(d.title)}</h1>`;
+    const m = docMod(d), part = d.master && MP.find((p) => p.n === d.part);
+    const head = d.master ? `<a class="crumb" href="#/s/${d.part}">← Суперлекция · часть ${d.part}. ${esc(part.title)}</a><h1>${esc(d.title)}</h1>`
+      : `<a class="crumb" href="#/m/${m.n}">← Лекция ${m.n}. ${esc(m.short)}</a><h1>${esc(d.title)}</h1>`;
     if (d.type === 'video') {
       app.innerHTML = nav(m.n) + `<div class="wrap deck"><div class="rhead">${head}</div>
         <div class="stage" style="aspect-ratio:16/10"><video controls playsinline preload="metadata" poster="${d.poster}" src="${d.src}" style="width:100%;height:100%"></video></div>
@@ -233,7 +265,7 @@
   }
 
   function reader(d, doc, head, pos) {
-    const m = mod(d.m), secs = doc.sections;
+    const m = docMod(d), secs = doc.sections;
     const toc = secs.map((s, i) => s.t ? `<a href="#/d/${d.id}/${i}" data-i="${i}">${esc(s.t)}</a>` : '').join('');
     app.innerHTML = nav(m.n) + `<div class="wrap reader">
       <aside class="toc">${toc ? `<h4>Содержание</h4>${toc}` : `<h4>О материале</h4><p style="font-size:.88rem;margin:0">${docMeta(d)}</p>`}</aside>
@@ -241,7 +273,8 @@
         <div class="rtools"><span>${docMeta(d)}</span><span class="sp"></span>
           <button class="pill" data-fs="-1" aria-label="Уменьшить шрифт">A−</button><button class="pill" data-fs="1" aria-label="Увеличить шрифт">A+</button>
           ${origLink(d)}<button class="pill ${st.read[d.id] ? 'on' : ''}" data-read>${st.read[d.id] ? '✓ Прочитано' : 'Отметить прочитанным'}</button></div>
-        ${d.book ? `<p class="prose callout" style="background:var(--mint);border-left:5px solid var(--teal);padding:14px 18px;border-radius:0 16px 16px 0;margin-bottom:24px">Дополнительный материал из учебника: страницы ${d.range} по фотографиям, текст приведён полностью. У каждого номера страницы есть кнопка «показать оригинал» — сверяйте таблицы и рисунки с фотографией страницы. Нажмите на рисунок, чтобы открыть страницу целиком.</p>`
+        ${d.master ? '<p class="prose callout" style="background:var(--mint);border-left:5px solid var(--teal);padding:14px 18px;border-radius:0 16px 16px 0;margin-bottom:24px">Глава суперлекции: здесь объединено всё, что есть по теме в лекциях, учебнике, пособиях и презентациях курса. Маленькие цифры в тексте открывают то место первоисточника, откуда взят фрагмент. Если источники расходятся, это отмечено отдельно.</p>'
+          : d.book ? `<p class="prose callout" style="background:var(--mint);border-left:5px solid var(--teal);padding:14px 18px;border-radius:0 16px 16px 0;margin-bottom:24px">Дополнительный материал из учебника: страницы ${d.range} по фотографиям, текст приведён полностью. У каждого номера страницы есть кнопка «показать оригинал» — сверяйте таблицы и рисунки с фотографией страницы. Нажмите на рисунок, чтобы открыть страницу целиком.</p>`
           : d.type === 'scan' ? '<p class="prose callout" style="background:var(--mint);border-left:5px solid var(--teal);padding:14px 18px;border-radius:0 16px 16px 0;margin-bottom:24px">Текст распознан со сканов пособия. Таблицы и схемы смотрите в оригинале — нажмите «показать оригинал» у номера страницы.</p>' : ''}
         <div class="prose">${secs.map((s, i) => `<section id="sec${i}">${s.t ? `<h2>${esc(s.t)}</h2>` : ''}${s.h}</section>`).join('')}</div>
         ${docFoot(d)}</article></div>${footer()}`;
@@ -348,7 +381,7 @@
         const [id, n, title, text] = SI[k], d = byId[id], p = Math.max(0, SL[k].indexOf(ws[0]) - 70);
         let snip = esc((p ? '…' : '') + text.slice(p, p + 220) + '…');
         ws.forEach((w) => { snip = snip.replace(new RegExp('(' + w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + ')', 'gi'), '<mark>$1</mark>'); });
-        return `<a href="#/d/${id}/${n}" data-q="${esc(inp.value.trim())}"><b>Лекция ${d.m} · ${esc(d.title)}${d.type === 'slides' ? ' · слайд ' + (n + 1) : title ? ' · ' + esc(title) : ''}</b><span>${snip}</span></a>`;
+        return `<a href="#/d/${id}/${n}" data-q="${esc(inp.value.trim())}"><b>${d.master ? 'Суперлекция' : 'Лекция ' + d.m} · ${esc(d.title)}${d.type === 'slides' ? ' · слайд ' + (n + 1) : title ? ' · ' + esc(title) : ''}</b><span>${snip}</span></a>`;
       }).join('') : '<div class="shint">Ничего не найдено. Попробуйте другое слово или его часть.</div>';
     };
     let tm; inp.addEventListener('input', () => { clearTimeout(tm); tm = setTimeout(run, 160); });
@@ -369,6 +402,13 @@
           `Лучший результат теста по этой лекции будет удалён (сейчас: ${st.quiz[n] != null ? st.quiz[n] + '%' : 'тест ещё не пройден'}).`,
           'Процент прохождения лекции вернётся к 0%. Прогресс остальных лекций не изменится.'],
         run() { ds.forEach((d) => delete st.read[d.id]); delete st.quiz[n]; delete st.cards[n]; delete st.done[n]; } };
+    }
+    if (kind === 'master') {
+      return { title: 'Сбросить прогресс суперлекции?', name: 'суперлекции',
+        items: [`Отметки «Прочитано» будут сняты со всех глав суперлекции (сейчас отмечено ${MAS.filter((d) => st.read[d.id]).length} из ${MAS.length}).`,
+          'Процент прохождения суперлекции и каждой её части вернётся к 0%.',
+          'Прогресс лекций, учебника и результаты тестов не изменятся.'],
+        run() { MAS.forEach((d) => delete st.read[d.id]); } };
     }
     if (kind === 'quiz') {
       return { title: `Сбросить результат теста по лекции ${m.n}?`, name: `теста по лекции ${m.n} «${m.short}»`,
@@ -427,10 +467,11 @@
     if (a === 'm') modulePage(b);
     else if (a === 'd') docPage(b, c);
     else if (a === 'lib') library();
+    else if (a === 's') masterPage(b);
     else if (a === 't' && window.Train) Train.open(b, c || 'quiz');
     else if (a === 'tool' && window.Train) Train.tool(b);
     else home();
-    if (!(a === 'd' && c != null)) window.scrollTo(0, 0);
+    if (!(a === 'd' && c != null) && !(a === 's' && b)) window.scrollTo(0, 0);
     reveal();
   }
   document.addEventListener('click', (e) => {
