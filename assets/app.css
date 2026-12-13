@@ -129,6 +129,10 @@ footer{margin-top:80px;background:var(--ink);color:var(--card);padding:44px 0;fo
 footer .wrap{display:flex;gap:30px;justify-content:space-between;flex-wrap:wrap}
 footer p{margin:0;max-width:44em;opacity:.85}
 footer .logo{color:var(--cream)}
+footer .wrap{align-items:center}
+footer .credit{font-size:.8rem;opacity:.6;margin-left:auto;text-align:right}
+footer .heart{display:inline-block;width:1.15em;height:1.15em;vertical-align:-.2em;fill:#ff3b3b;animation:beat 1.2s ease-in-out infinite}
+@keyframes beat{0%,100%{transform:scale(1)}15%{transform:scale(1.25)}30%{transform:scale(1)}45%{transform:scale(1.15)}}
 
 /* module page */
 .mhead{background:var(--red);color:var(--cream);border-radius:0 0 40px 40px;padding:44px 0 50px;position:relative;overflow:hidden}
