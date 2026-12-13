@@ -4,7 +4,13 @@
   const { C, st, save, esc, $, $$, nav, footer, mod, app, byId } = App;
   const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const KINDS = [['quiz', 'Тест'], ['cards', 'Карточки'], ['match', 'Найди пару'], ['order', 'Алгоритм'], ['cases', 'Ситуации']];
-  const srcLink = (id) => byId[id] ? `<a class="pill sm" href="#/d/${id}">Источник: ${esc(byId[id].title)}</a>` : '';
+  // item.at = [документ, раздел или слайд, начало абзаца] — ссылка ведёт к конкретному месту в тексте
+  const srcLink = (item) => {
+    const at = item.at || (item.src ? [item.src] : null), d = at && byId[at[0]];
+    if (!d) return '';
+    const where = at[1] == null ? '' : d.type === 'slides' ? ` · слайд ${at[1] + 1}` : '';
+    return `<a class="pill sm src" href="#/d/${at[0]}${at[1] != null ? '/' + at[1] : ''}${at[2] ? '?at=' + encodeURIComponent(at[2]) : ''}">Источник: ${esc(d.title)}${where} — показать место в тексте</a>`;
+  };
   const ring = (pct) => `<div class="ring"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52"/><circle cx="60" cy="60" r="52" stroke-dasharray="327" stroke-dashoffset="327" data-to="${327 * (1 - pct / 100)}"/></svg><b>${pct}%</b></div>`;
   const animateRing = (el) => setTimeout(() => { const c = $('.ring circle+circle', el); if (c) c.style.strokeDashoffset = c.dataset.to; }, 60);
   const verdict = (p) => p >= 90 ? 'Отлично! Материал усвоен.' : p >= 70 ? 'Хорошо. Повторите вопросы с ошибками.' : p >= 50 ? 'Удовлетворительно. Стоит перечитать лекцию.' : 'Пока слабо — вернитесь к лекции и попробуйте снова.';
@@ -13,6 +19,7 @@
     const m = mod(n);
     app.innerHTML = nav(m.n) + `<div class="wrap tr"><a class="crumb rhead" style="text-decoration:none;color:var(--muted);font:500 .8rem var(--head);letter-spacing:.2em;text-transform:uppercase" href="#/m/${m.n}">← Лекция ${m.n}. ${esc(m.short)}</a>
       <h1>Проверь себя</h1><div class="tabs">${KINDS.map((k) => `<a class="pill ${k[0] === kind ? 'on' : ''}" href="#/t/${n}/${k[0]}">${k[1]}</a>`).join('')}</div>
+      ${kind === 'quiz' ? `<div class="tr-best"><span>Лучший результат теста: <b>${st.quiz[n] != null ? st.quiz[n] + '%' : '—'}</b></span>${st.quiz[n] != null ? `<button class="pill sm" data-reset="quiz:${m.n}">Сбросить результат теста</button>` : ''}</div>` : ''}
       <div id="tr">${body || ''}</div></div>${footer()}`;
     return $('#tr');
   }
@@ -25,10 +32,12 @@
       if (i >= Q.length) {
         const pct = Math.round(100 * res.filter(Boolean).length / Q.length);
         if (st.quiz[n] == null || pct > st.quiz[n]) { st.quiz[n] = pct; save(); }
+        const best = $('.tr-best', app);
+        if (best) best.innerHTML = `<span>Лучший результат теста: <b>${st.quiz[n]}%</b></span><button class="pill sm" data-reset="quiz:${n}">Сбросить результат теста</button>`;
         const wrong = Q.filter((_, k) => !res[k]);
         box.innerHTML = `<div class="qcard result">${ring(pct)}<h3 style="font-size:1.5rem">${res.filter(Boolean).length} из ${Q.length} — ${verdict(pct)}</h3>
           <div class="qfoot" style="justify-content:center"><button class="btn" data-again>Пройти ещё раз</button><a class="btn ghost" href="#/t/${n}/cards">К карточкам</a><a class="btn ghost" href="#/m/${n}">К лекции</a></div></div>
-          ${wrong.length ? `<h3 style="margin:30px 0 14px;font-size:1.6rem">Разбор ошибок</h3>` + wrong.map((q) => `<div class="qcard" style="margin-bottom:12px"><h3>${esc(q.q)}</h3><div class="opt ok"><i>✓</i><span>${esc(q.opts[q.right])}</span></div><div class="expl">${esc(q.explain)}<div style="margin-top:10px">${srcLink(q.src)}</div></div></div>`).join('') : ''}`;
+          ${wrong.length ? `<h3 style="margin:30px 0 14px;font-size:1.6rem">Разбор ошибок</h3>` + wrong.map((q) => `<div class="qcard" style="margin-bottom:12px"><h3>${esc(q.q)}</h3><div class="opt ok"><i>✓</i><span>${esc(q.opts[q.right])}</span></div><div class="expl">${esc(q.explain)}<div style="margin-top:10px">${srcLink(q)}</div></div></div>`).join('') : ''}`;
         animateRing(box); $('[data-again]', box).onclick = () => quiz(n, T, box);
         return;
       }
@@ -39,7 +48,7 @@
       $$('.opt', box).forEach((b) => b.onclick = () => {
         const k = +b.dataset.k; res[i] = k === q.right;
         $$('.opt', box).forEach((o, j) => { o.disabled = true; if (j === q.right) o.classList.add('ok'); else if (j === k) o.classList.add('bad'); });
-        $('.slot', box).innerHTML = `<div class="expl"><b>${res[i] ? 'Верно.' : 'Неверно.'}</b> ${esc(q.explain)}<div style="margin-top:10px">${srcLink(q.src)}</div></div>`;
+        $('.slot', box).innerHTML = `<div class="expl"><b>${res[i] ? 'Верно.' : 'Неверно.'}</b> ${esc(q.explain)}<div style="margin-top:10px">${srcLink(q)}</div></div>`;
         const nx = $('[data-next]', box); nx.hidden = false; nx.focus(); nx.onclick = () => { i++; draw(); };
       });
     };
@@ -95,7 +104,7 @@
         const b = e.target.closest('button'); if (!b) return;
         if (+b.dataset.i === next) {
           next++; b.querySelector('i').textContent = next; $('#done', box).appendChild(b); $('#done', box).classList.add('done');
-          if (next === o.steps.length) $('.slot', box).innerHTML = `<div class="expl"><b>Алгоритм собран.</b> Ошибок: ${miss}. ${srcLink(o.src)} ${T.order[k + 1] ? '<button class="pill" data-nx>Следующий алгоритм →</button>' : ''}</div>`;
+          if (next === o.steps.length) $('.slot', box).innerHTML = `<div class="expl"><b>Алгоритм собран.</b> Ошибок: ${miss}. ${srcLink(o)} ${T.order[k + 1] ? '<button class="pill" data-nx>Следующий алгоритм →</button>' : ''}</div>`;
           const nx = $('[data-nx]', box); if (nx) nx.onclick = () => { k++; draw(); };
         } else { miss++; b.classList.add('bad'); setTimeout(() => b.classList.remove('bad'), 400); }
       };
@@ -121,7 +130,10 @@
             if (first) good++; b.classList.add('ok'); $$('.opt', box).forEach((o) => { o.disabled = true; });
             $('.slot', box).innerHTML = `<div class="expl"><b>Верно.</b> ${esc(q.explain)}</div><div class="qfoot"><span></span><button class="btn" data-go>${s === c.steps.length - 1 ? 'Итог' : 'Дальше →'}</button></div>`;
             $('[data-go]', box).onclick = () => { s++; step(); };
-          } else { first = false; b.classList.add('bad'); b.disabled = true; }
+          } else {
+            first = false; b.classList.add('bad'); b.disabled = true;
+            $('.slot', box).innerHTML = `<div class="expl"><b>Неверно.</b> Попробуйте ещё раз или загляните в источник.<div style="margin-top:10px">${srcLink(q)}</div></div>`;
+          }
         });
       };
       box.innerHTML = `<div class="tabs">${T.cases.map((x, j) => `<button class="pill ${j === k ? 'on' : ''}" data-c="${j}">${esc(x.title)}</button>`).join('')}</div>
